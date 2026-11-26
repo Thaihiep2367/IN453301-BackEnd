@@ -1,0 +1,21 @@
+# .NET build artifacts
+bin/
+obj/
+out/
+publish/
+
+# IDE & OS files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# Không đưa mật khẩu hoặc cấu hình nhạy cảm thật lên GitHub (Mục VI)
+.env
+.env.local
+**/appsettings.Development.json
+**/appsettings.Local.json
+secrets.json

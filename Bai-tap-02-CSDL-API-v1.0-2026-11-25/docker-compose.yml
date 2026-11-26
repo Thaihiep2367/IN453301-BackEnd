@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eduhub-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Vui long tao tep .env tu .env.example va dat POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-eduhub_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - eduhub_pgdata:/var/lib/postgresql/data
+      - ./sql/01-schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/02-seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+
+volumes:
+  eduhub_pgdata:
