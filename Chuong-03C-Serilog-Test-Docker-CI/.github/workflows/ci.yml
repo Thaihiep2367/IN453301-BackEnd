@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --results-directory ./coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage/**/coverage.cobertura.xml
+
+  api-test:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      DB_PASSWORD: ci-only-password
+      BASE: http://localhost:5082
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - run: curl -f --retry 15 --retry-all-errors --retry-delay 2 $BASE/health
+      - run: npx -y newman run postman/eduhub.postman_collection.json -e postman/eduhub.postman_environment.json
+      - if: failure()
+        run: docker compose logs api
+      - if: always()
+        run: docker compose down -v
+
+  docker:
+    needs: [test, api-test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t eduhub-api:${{ github.sha }} .

@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/logs/
+**/TestResults/
+tests/
+postman/
+scripts/
+.git/
+.github/
+.env
+.env.*
+*.md
