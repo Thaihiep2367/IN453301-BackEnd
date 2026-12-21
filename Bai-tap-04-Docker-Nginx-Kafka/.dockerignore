@@ -1,0 +1,14 @@
+# Keep the build context small and free of secrets.
+**/bin/
+**/obj/
+.git/
+.vs/
+.idea/
+.env
+.env.*
+docs/
+scripts/
+public/
+nginx/
+sql/
+*.md
